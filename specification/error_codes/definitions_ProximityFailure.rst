@@ -65,4 +65,4 @@ The following telemetry signals are required for analyzing this error:
 - :ref:`telemetry_proximity_fault_attribution`
 - :ref:`telemetry_ev_health_status`
 - :ref:`telemetry_proximity_reporting_path`
-- :ref:`telemetry_unified_error_code_basic_metadata`
+- The shared ``BasicMetadata`` defined for all error reports.

@@ -2,9 +2,8 @@
    SPDX-License-Identifier: CC-BY-4.0
    Copyright CharIN e.V. and Contributors
 
-Each proximity failure report shall include
-:ref:`telemetry_unified_error_code_basic_metadata`. The basic metadata
-applies to all error reports. The proximity-specific metadata defined below
+Each proximity failure report shall include the shared ``BasicMetadata``
+defined for all error reports. The proximity-specific metadata defined below
 supplements the basic metadata and does not constitute a sensor measurement.
 
 Proximity Metadata
