@@ -8,8 +8,8 @@
  Actual Temperature
 ********************
 
--  **Description**: The measured temperature of the EVSE or EV component
-   reported as the source of the temperature fault.
+-  **Description**: This signal reports the measured temperature of the EVSE
+   or EV component identified as the source of the temperature fault.
 -  **Unit**: Degrees Celsius (°C)
 -  **Resolution**: `1 °C`
 
@@ -19,12 +19,12 @@
  Temperature Threshold
 ***********************
 
--  **Description**: The calibrated safety or performance temperature
-   threshold for the reporting component, defined by the applicable standard
-   or the manufacturer. For an overtemperature fault this is the maximum
-   temperature above which the fault is raised; for an under-temperature
-   fault this is the minimum operating temperature below which the fault is
-   raised.
+-  **Description**: This signal reports the calibrated safety or performance
+   temperature threshold for the reporting component, as defined by the
+   applicable standard or the manufacturer. For an overtemperature fault, the
+   threshold is the maximum temperature above which the fault is raised. For
+   an undertemperature fault, the threshold is the minimum operating
+   temperature below which the fault is raised.
 -  **Unit**: Degrees Celsius (°C)
 -  **Resolution**: `1 °C`
 
@@ -34,22 +34,22 @@
  Temperature Location
 **********************
 
--  **Description**: The subsystem or device component against which the
-   temperature is reported.
+-  **Description**: This signal identifies the subsystem or device component
+   at which the temperature is measured.
 -  **Values**:
 
-   -  ``Cable`` — Charging cable.
-   -  ``CablePositive`` — Charging cable positive line.
-   -  ``CableNegative`` — Charging cable negative line.
-   -  ``CableHousingPositive`` — Cable housing positive line.
-   -  ``CableHousingNegative`` — Cable housing negative line.
-   -  ``ConnectorPositive`` — Connector/Plug positive pin.
-   -  ``ConnectorNegative`` — Connector/Plug negative pin.
-   -  ``PowerModulesSideA`` — Power modules Side A.
-   -  ``PowerModulesSideB`` — Power modules Side B.
-   -  ``Electronics`` — Electronic/control components.
-   -  ``Socket`` — Charging socket.
-   -  ``SocketPositive`` — Charging socket positive pin.
-   -  ``SocketNegative`` — Charging socket negative pin.
-   -  ``Battery`` — EV Battery.
-   -  ``Body`` — EVSE/EV body.
+   -  ``Cable`` — The charging cable.
+   -  ``CablePositive`` — The positive conductor in the charging cable.
+   -  ``CableNegative`` — The negative conductor in the charging cable.
+   -  ``CableHousingPositive`` — The positive side of the cable housing.
+   -  ``CableHousingNegative`` — The negative side of the cable housing.
+   -  ``ConnectorPositive`` — The positive pin in the connector or plug.
+   -  ``ConnectorNegative`` — The negative pin in the connector or plug.
+   -  ``PowerModulesSideA`` — The power modules on Side A.
+   -  ``PowerModulesSideB`` — The power modules on Side B.
+   -  ``Electronics`` — The electronic or control components.
+   -  ``Socket`` — The charging socket.
+   -  ``SocketPositive`` — The positive pin in the charging socket.
+   -  ``SocketNegative`` — The negative pin in the charging socket.
+   -  ``Battery`` — The EV battery.
+   -  ``Body`` — The body of the EVSE or EV.
