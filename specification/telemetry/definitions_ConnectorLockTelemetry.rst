@@ -8,9 +8,9 @@
  Connector Lock Position
 ************************
 
--  **Description**: The current position of the connector lock mechanism. The state is
-   determined by evaluating the lock actuator's feedback signal against defined
-   thresholds.
+-  **Description**: This signal reports the current position of the connector
+   lock mechanism. The position is determined by comparing the lock actuator's
+   feedback signal with the defined thresholds.
 -  **Values**: locked, unlocked, unknown
 -  **Unit**: N/A
 -  **Resolution**: N/A
@@ -21,8 +21,9 @@
  Connector Lock Command
 ***********************
 
--  **Description**: Used to correlate the commanded state with the reported position
-   feedback for failure analysis.
+-  **Description**: This signal reports the commanded lock state and is used
+   to correlate the command with the reported position feedback during failure
+   analysis.
 -  **Values**: lock, unlock, none
 -  **Unit**: N/A
 -  **Resolution**: N/A
