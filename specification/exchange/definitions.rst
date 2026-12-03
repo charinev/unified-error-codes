@@ -35,6 +35,9 @@ This specification defines one more extension in the same way.
    -  -  **Encoding**
       -  Canonical Octet Encoding Rules (COER, ISO/IEC 8825-7, also
          published as ITU-T X.696)
+   -  - **Metadata encoding**
+      -  BasicMetadata uses the same ASN.1 definition in every pathway. It is
+         encoded as COER here and as JER (ITU-T X.697) for OCPP.
    -  -  **Status**
       -  Proposed, not yet registered with ISO 15118-202 (`issue #65
          <https://github.com/charinev/unified-error-codes/issues/65>`_).
@@ -42,7 +45,13 @@ This specification defines one more extension in the same way.
 The ASN.1 module is the normative definition of the extension and is
 maintained as a separate document. The ``extensionValue`` is the
 ``ErrorCodeExtension`` type defined in it, a list of one or more error
-code reports, so that several errors can be reported in one message.
+code reports, so that several errors can be reported in one message. A
+sequence contains at most eight reports. Each report carries its own
+``sessionRelation`` and ``BasicMetadata``. ``sessionRelation`` identifies
+whether the event belongs to the current communication session, a previous
+communication session in the same coupling session, or a previous coupling
+(charging) session. ``BasicMetadata`` retains the identifiers and context of
+that event instead of inheriting the context of another report in the list.
 
 A given report has exactly one valid COER encoding.
 
@@ -72,34 +81,72 @@ Each report has the following fields:
 
    -  -  ``origin``
       -  Required
-      -  The side that detected the error, ``EV`` or ``EVSE``.
+      -  ``EV`` or ``EVSE`` when the detecting side is known, or
+         ``Confounded`` when evidence cannot confidently identify either side.
 
-   -  -  ``code``
-      -  Required
-      -  The name of one error code.
+   -  - ``code``
+      - Required
+      - The name of one error code.
 
-   -  -  ``state``
-      -  Optional
-      -  ``Started`` when the error begins, ``Ended`` when it is gone.
-         Absent for a transient error, one that is over as soon as it
-         is detected, which is reported once.
+   -  -  ``errorDescription``
+      -  Required in this revision
+      -  A human-readable description of the reported event.
 
    -  -  ``telemetry``
       -  Optional
       -  The signals specific to that code.
 
+   -  -  ``state``
+      -  Optional
+      -  ``Started`` when the error begins, ``Ended`` when it is gone, or
+         ``Transient`` when it is over as soon as it is detected.
+
+   -  -  ``severity``
+      -  Required in this revision
+      -  ``Info``, ``Warning``, or ``Error``, describing the effect of the
+         event on charging operation.
+
+   -  -  ``cause``
+      -  Optional
+      -  The ``eventId`` of the event considered to have caused this event.
+
+   -  -  ``cleared``
+      -  Optional
+      -  Whether the reported event has been cleared. This field is distinct
+         from the ``Started`` or ``Ended`` transition carried by ``state``.
+
+   -  - ``sessionRelation``
+      -  Required in this revision
+      -  ``CurrentCommunicationSession`` for an event in the session carrying
+         the sequence; ``PreviousCommunicationSession`` for an earlier
+         communication session in the same coupling session; or
+         ``PreviousCouplingSession`` for an earlier EV-to-EVSE coupling
+         (charging) session.
+
+   -  - ``basicMetadata``
+      - Required in this revision
+      - The reporting party, EVSE/EVCC identifiers, communication protocol,
+         and session context for this specific error report. For a report from
+         a previous session, this field shall describe that earlier session.
+
 The ``telemetry`` type is selected by ``code``. It is absent for a code
 without related telemetry.
 
-A value from a fixed list, such as ``origin``, is a string limited to the
-values of that list, written with the capitalization of this
-specification.
+A value from a fixed list, such as ``origin`` or ``severity``, is a string
+limited to the values of that list and written with this specification's
+capitalization. ``Finished`` in SAE J3400 is represented by ``Ended`` here.
+Error-code-specific ``telemetry`` carries the typed parameter values. OCPP
+transport fields remain defined in the OCPP section below; they do not
+duplicate the shared event and session metadata.
 
 COER encoding example
 =====================
 
-A connector lock failure that the EV detected: the lock stayed unlocked
-after a lock command. The report, shown in JER for readability:
+A connector lock failure detected in the current communication session and
+a temperature fault retained from a previous charging session. The previous
+report keeps its own session context. The reports are shown in JER for
+readability. Identifiers and session IDs in this example are illustrative
+placeholders; transmitted values shall follow the applicable profile:
 
 .. code-block:: json
 
@@ -109,30 +156,45 @@ after a lock command. The report, shown in JER for readability:
        "timestamp": "20261006143210Z",
        "origin": "EV",
        "code": "ConnectorLockFailure",
-       "telemetry": { "position": "Unlocked", "command": "Lock" }
+       "errorDescription": "Connector lock did not engage",
+       "severity": "Error",
+       "sessionRelation": "CurrentCommunicationSession",
+       "telemetry": { "position": "Unlocked", "command": "Lock" },
+       "basicMetadata": {
+         "reportingSource": "EV",
+         "evseId": "EVSE-ID-FROM-APPLICABLE-PROFILE",
+         "evccId": "001122334455",
+         "sessionContext": {
+           "timestamp": "20261006143210Z"
+         }
+       }
+     },
+     {
+       "eventId": "aa0c2b7e-5d1a-4c8e-9b64-7a2e1d90c5f3",
+       "timestamp": "20261005101500Z",
+       "origin": "EVSE",
+       "code": "HighTemperature",
+       "errorDescription": "Cable temperature exceeded the configured limit",
+       "severity": "Warning",
+       "sessionRelation": "PreviousCouplingSession",
+       "basicMetadata": {
+         "reportingSource": "EVSE",
+         "evseId": "EVSE-ID-FROM-APPLICABLE-PROFILE",
+         "sessionContext": {
+           "timestamp": "20261005101500Z",
+           "sessionId": "0123456789ABCDEF"
+         }
+       },
+       "telemetry": {
+         "actualTemperature": { "value": 950, "multiplier": -1, "unit": "Celsius" },
+         "threshold": { "value": 850, "multiplier": -1, "unit": "Celsius" },
+         "location": "Cable"
+       }
      }
    ]
 
-Its COER encoding, which is the ``extensionValue``, is 95 octets:
-
-.. code-block:: none
-
-   01 01                       one report
-   20                          preamble: state absent, telemetry present
-   33 66 30 63 32 62 37 65     eventId,
-   2D 35 64 31 61 2D 34 63     "3f0c2b7e-5d1a-4c8e-9b64-7a2e1d90c5f3"
-   38 65 2D 39 62 36 34 2D
-   37 61 32 65 31 64 39 30
-   63 35 66 33
-   0F 32 30 32 36 31 30 30 36  timestamp, "20261006143210Z"
-      31 34 33 32 31 30 5A
-   02 45 56                    origin, "EV"
-   14 43 6F 6E 6E 65 63 74 6F  code, "ConnectorLockFailure"
-      72 4C 6F 63 6B 46 61 69
-      6C 75 72 65
-   0F                          telemetry, 15 octets
-   00                          preamble: no extensions
-   08 55 6E 6C 6F 63 6B 65 64  position, "Unlocked"
-   04 4C 6F 63 6B              command, "Lock"
+The corresponding ISO 15118-202 ``extensionValue`` is encoded as COER from
+the ASN.1 modules. Its encoded bytes depend on the values present in
+``basicMetadata`` and ``telemetry``.
 
 .. include:: definitions_Ocpp16.rst
