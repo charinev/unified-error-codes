@@ -12,7 +12,7 @@ EXPORTS ALL;
 
 errorCodeExtensionID OCTET STRING (SIZE (16)) ::= '0F9FA02CB96740FFAF1D50BF09A1D8DC'H
 
--- A message carries one or more error code reports. A report names the
+-- A message carries one to eight error code reports. A report names the
 -- error code and, where the code has related telemetry, carries the
 -- signals listed under its "Related Telemetry". A measured quantity is a
 -- PhysicalValue in the unit the signal declares in the "Telemetry"
@@ -22,7 +22,7 @@ errorCodeExtensionID OCTET STRING (SIZE (16)) ::= '0F9FA02CB96740FFAF1D50BF09A1D
 -- ENUMERATED, so that it keeps the capitalization of the specification,
 -- which ASN.1 identifiers cannot have.
 
-ErrorCodeExtension ::= SEQUENCE (SIZE (1..MAX)) OF ErrorCodeReport
+ErrorCodeExtension ::= SEQUENCE (SIZE (1..8)) OF ErrorCodeReport
 
 ErrorCodeReport ::= SEQUENCE {
     eventId    EventId,
@@ -31,8 +31,28 @@ ErrorCodeReport ::= SEQUENCE {
     code       ERROR-CODE.&id({ErrorCodes}),
     state      ErrorState OPTIONAL,
     telemetry  ERROR-CODE.&Telemetry({ErrorCodes}{@code}) OPTIONAL,
-    ...
+    ...,
+    errorDescription UTF8String,
+    severity ErrorSeverity,
+    cause EventId OPTIONAL,
+    cleared BOOLEAN OPTIONAL,
+    basicMetadata BasicMetadata,
+    sessionRelation SessionRelation
 }
+-- Fields after the extension marker preserve compatibility with earlier
+-- implementations. This revision requires errorDescription, severity,
+-- basicMetadata and sessionRelation in every report. cause and cleared are
+-- optional. basicMetadata describes this report's own session.
+
+SessionRelation ::= UTF8String (
+    "CurrentCommunicationSession" |
+    "PreviousCommunicationSession" |
+    "PreviousCouplingSession",
+    ...
+)
+-- sessionRelation says whether this report belongs to the communication
+-- session carrying the sequence, an earlier communication session in the
+-- same coupling session, or an earlier coupling (charging) session.
 
 EventId ::= VisibleString (SIZE (36))
 -- eventId is a UUID (RFC 9562) that identifies the error, in the string
@@ -41,15 +61,97 @@ EventId ::= VisibleString (SIZE (36))
 -- creates it, and it stays the same when the report is forwarded. The
 -- Started and Ended reports of one error have the same eventId.
 
-ErrorOrigin ::= UTF8String ("EV" | "EVSE", ...)
--- origin is the side on which the error was detected. timestamp is the
--- time the error was detected, or for an Ended report the time it ended,
--- in UTC and to the second, in the form YYYYMMDDhhmmssZ.
+ErrorOrigin ::= UTF8String ("EV" | "EVSE" | "Confounded", ...)
+-- origin is the side on which the error was detected, or "Confounded" when
+-- the available evidence cannot confidently attribute it to the EV or EVSE.
+-- timestamp is the time the error was detected, or for an Ended report the
+-- time it ended, in UTC and to the second, in the form YYYYMMDDhhmmssZ.
 
-ErrorState ::= UTF8String ("Started" | "Ended", ...)
+ErrorState ::= UTF8String ("Started" | "Ended" | "Transient", ...)
 -- state is Started when an error begins and Ended when it is gone. It is
--- absent for a transient error, one that is over as soon as it is
--- detected, which is reported once (one shot).
+-- "Transient" when it is over as soon as it is detected and is reported
+-- once. "Finished" in the SAE J3400 event model has the same meaning as
+-- "Ended" here.
+
+ErrorSeverity ::= UTF8String ("Info" | "Warning" | "Error", ...)
+-- severity indicates the effect of the event on charging operation.
+
+-- Basic metadata shared by every report and communication pathway.
+BasicMetadata ::= SEQUENCE {
+    reportingSource       ReportingSource,
+    evseId                EVSEIdentifier OPTIONAL,
+    evccId                EVCCIdentifier OPTIONAL,
+    evseMacAddress        MACAddress OPTIONAL,
+    evccMacAddress        MACAddress OPTIONAL,
+    communicationProtocol CommunicationProtocol OPTIONAL,
+    protocolContext       ProtocolContext OPTIONAL,
+    sessionContext        SessionContext,
+    ...
+}
+-- Optional identifiers are included when known. If an EVSE or EVCC identifier
+-- or a session identifier is known, at least one shall be included.
+
+ReportingSource ::= UTF8String ("EV" | "EVSE", ...)
+EVSEIdentifier ::= UTF8String (SIZE (1..MAX))
+-- The 68-octet upper bound is provisional. Six-octet protocol identifiers fit.
+EVCCIdentifier ::= OCTET STRING (SIZE (1..68))
+-- Six octets assumes a 48-bit MAC address.
+MACAddress ::= OCTET STRING (SIZE (6))
+
+CommunicationProtocol ::= SEQUENCE {
+    hlcProtocol  HLCProtocol,
+    versionMajor VersionNumber,
+    versionMinor VersionNumber,
+    ...
+}
+
+HLCProtocol ::= UTF8String (
+    "DIN SPEC 70121" | "ISO 15118-2" | "ISO 15118-20", ...
+)
+VersionNumber ::= INTEGER (0..65535)
+-- The 0..65535 upper bound is provisional.
+
+ProtocolContext ::= SEQUENCE {
+    layer            ProtocolLayer,
+    protocolComponent ProtocolComponent OPTIONAL,
+    failurePoint     UTF8String OPTIONAL,
+    ...
+}
+-- layer identifies the OSI layer where the failure was observed.
+-- failurePoint may name a message, handshake step, or other point of failure.
+
+ProtocolLayer ::= UTF8String (
+    "Physical" | "DataLink" | "Network" | "Transport" |
+    "Session" | "Presentation" | "Application", ...
+)
+
+ProtocolComponent ::= UTF8String (
+    "PLC" | "SLAC" | "V2GTP" | "SDP" | "TCP" | "TLS" | "EXI" | "V2G", ...
+)
+-- The extensible list names known components; implementations may add values.
+
+SessionContext ::= SEQUENCE {
+    timestamp          UTCDateTime,
+    sessionId          SessionIdentifier OPTIONAL,
+    energyTransferMode EnergyTransferMode OPTIONAL,
+    controlMode        ControlMode OPTIONAL,
+    ...
+}
+-- timestamp is record-creation time in UTC, to the second, ending in Z.
+UTCDateTime ::= GeneralizedTime
+-- This profile requires YYYYMMDDhhmmssZ. GeneralizedTime does not itself
+-- enforce this profile; senders and receivers shall apply this requirement.
+SessionIdentifier ::= OCTET STRING (SIZE (1..MAX))
+-- Maximum session identifier size remains to be confirmed by protocol.
+
+EnergyTransferMode ::= UTF8String (
+    "AC" | "AC_BPT" | "AC_DER_IEC" | "AC_DER_SAE" | "DC" | "DC_BPT" |
+    "DC_ACDP" | "DC_ACDP_BPT" | "WPT" | "MCS" | "MCS_BPT", ...
+)
+-- ISO 15118-2 and DIN SPEC 70121 use AC or DC as applicable. Values added
+-- for AC DER services by Amendment 1 are not yet listed.
+ControlMode ::= UTF8String ("Scheduled" | "Dynamic", ...)
+-- Control-mode coverage for AC DER services remains to be confirmed.
 
 ERROR-CODE ::= CLASS {
     &id         ErrorCodeId UNIQUE,

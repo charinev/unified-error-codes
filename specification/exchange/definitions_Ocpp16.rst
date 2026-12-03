@@ -149,7 +149,9 @@ DataTransfer.req
    -  -  ``data``
       -  text, unlimited length
       -  Required. An ``ErrorCodeExtension`` encoded with JER. It is a
-         JSON array of one or more reports.
+         JSON array of one to eight reports. Each report shall include its
+         own ``sessionRelation`` and ``basicMetadata``, including reports
+         from earlier sessions.
 
 If the CSMS answers with a ``DataTransfer.conf`` whose ``status`` is not
 ``Accepted``, the EVSE shall not send that ``DataTransfer.req`` again.
@@ -200,5 +202,5 @@ JSON text of the reports:
    {
      "vendorId": "urn:uec:0.1",
      "messageId": "ErrorCodeExtension",
-     "data": "[{\"eventId\":\"3f0c2b7e-5d1a-4c8e-9b64-7a2e1d90c5f3\",\"timestamp\":\"20261006143210Z\",\"origin\":\"EV\",\"code\":\"ConnectorLockFailure\",\"telemetry\":{\"position\":\"Unlocked\",\"command\":\"Lock\"}}]"
+     "data": "[{\"eventId\":\"3f0c2b7e-5d1a-4c8e-9b64-7a2e1d90c5f3\",\"timestamp\":\"20261006143210Z\",\"origin\":\"EV\",\"code\":\"ConnectorLockFailure\",\"errorDescription\":\"Connector lock did not engage\",\"severity\":\"Error\",\"sessionRelation\":\"CurrentCommunicationSession\",\"basicMetadata\":{\"reportingSource\":\"EV\",\"evseId\":\"EVSE-ID-FROM-APPLICABLE-PROFILE\",\"evccId\":\"001122334455\",\"sessionContext\":{\"timestamp\":\"20261006143210Z\"}},\"telemetry\":{\"position\":\"Unlocked\",\"command\":\"Lock\"}}]"
    }
