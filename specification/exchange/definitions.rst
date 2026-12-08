@@ -136,3 +136,4 @@ Its COER encoding, which is the ``extensionValue``, is 95 octets:
    04 4C 6F 63 6B              command, "Lock"
 
 .. include:: definitions_Ocpp16.rst
+.. include:: definitions_Ocpp2x.rst
