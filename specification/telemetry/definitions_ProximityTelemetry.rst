@@ -5,66 +5,9 @@
 Each proximity failure report shall include the shared ``BasicMetadata``
 defined for all error reports. The proximity-specific metadata defined below
 supplements the basic metadata and does not constitute a sensor measurement.
-
-Proximity Metadata
-==================
-
-The following ASN.1-style structure defines the proximity-specific metadata.
-For each measured quantity, the expected and measured values shall be reported
-together. The expected and detected states shall be reported in the same
-``state`` field.
-
-.. code-block:: text
-
-   ProximityMetadata ::= SEQUENCE {
-       basicMetadata BasicMetadata,
-       socketType ProximitySocketType,
-       standardBasis ProximityStandardBasis,
-       outletId OutletIdentifier OPTIONAL,
-       voltage ProximityVoltageComparison OPTIONAL,
-       resistance ProximityResistanceComparison OPTIONAL,
-       state ProximityStateComparison OPTIONAL,
-       controlPilotState J1772ControlPilotState OPTIONAL,
-       firstMismatchDetector ReportingSource OPTIONAL,
-       faultAttribution ProximityFaultAttribution OPTIONAL,
-       evHealthStatus EVHealthStatus OPTIONAL,
-       reportingPath ProximityReportingPath OPTIONAL,
-       ...
-   }
-
-   ProximityVoltageComparison ::= SEQUENCE {
-       expected ExpectedVoltage,
-       measured MeasuredVoltage,
-       ...
-   }
-
-   ProximityResistanceComparison ::= SEQUENCE {
-       expected ExpectedResistance,
-       measured MeasuredResistance,
-       ...
-   }
-
-   ProximityStateComparison ::= SEQUENCE {
-       expected ExpectedProximityState,
-       detected DetectedProximityState,
-       ...
-   }
-
-   ProximitySocketType ::= UTF8String
-   ProximityStandardBasis ::= UTF8String
-   OutletIdentifier ::= UTF8String (SIZE (1..MAX))
-   ExpectedVoltage ::= REAL
-   MeasuredVoltage ::= REAL
-   ExpectedResistance ::= REAL
-   MeasuredResistance ::= REAL
-   ExpectedProximityState ::= UTF8String
-   DetectedProximityState ::= UTF8String
-   ReportingSource ::= UTF8String ("EV" | "EVSE", ...)
-   ProximityFaultAttribution ::= UTF8String (
-       "EV" | "EVSE" | "Confounded", ...)
-   EVHealthStatus ::= UTF8String
-   ProximityReportingPath ::= UTF8String
-   J1772ControlPilotState ::= UTF8String ("A" | "B" | "C" | "D" | "E" | "F")
+The party that first detects the mismatch shall set the error code. The error
+report's ``origin`` identifies whether the EV or EVSE detected the error, and a
+relay shall preserve the original ``origin`` when forwarding it.
 
 .. _telemetry_proximity_voltage:
 
@@ -89,7 +32,7 @@ together. The expected and detected states shall be reported in the same
 -  **Description**: This field reports the expected and measured proximity
    resistance values together. When applicable, the values include the
    resistance used to identify detachable cordset capacity.
--  **Unit**: Ohms (Ω)
+-  **Unit**: Ohms (Ohm)
 -  **Resolution**: As defined by the applicable charging standard and
    measurement equipment.
 -  **Source**: EV or EVSE proximity detection circuit, connector or detachable
@@ -106,8 +49,6 @@ together. The expected and detected states shall be reported in the same
    Section 202.
 -  **Values**: CCS1, CCS2, SAE J3400, SAE J1772 Type 1, IEC Type 2, or another
    applicable standard-defined socket type.
--  **Unit**: N/A
--  **Resolution**: N/A
 
 .. _telemetry_proximity_standard:
 
@@ -135,10 +76,14 @@ together. The expected and detected states shall be reported in the same
 
 -  **Description**: This field reports the expected and detected proximity
    states together. State names and valid transitions depend on the applicable
-   connector and standard.
+   connector and standard. A measured voltage or resistance outside its
+   applicable range is reported in the corresponding comparison field and
+   does not use a separate proximity-state value.
 -  **Common Values**:
 
-   -  ``Disconnected``
+   -  ``Disconnected`` — the connector is not detected as present at the
+      inlet. When available, report the corresponding Control Pilot state
+      separately in ``controlPilotState``.
    -  ``Connected`` — connector present and proximity circuit indicates
       connection.
    -  ``LatchReleaseRequested`` — J1772 connector release/latch switch
@@ -147,25 +92,22 @@ together. The expected and detected states shall be reported in the same
       locked, where supported by the applicable interface.
    -  ``DCThermalWarning`` — SAE J3400 proximity state, where supported.
    -  ``DCThermalShutdown`` — SAE J3400 proximity state, where supported.
-   -  ``OutOfRange``
    -  ``Unknown``
--  **Unit**: N/A
--  **Resolution**: N/A
 
-   SAE J1772 Control Pilot states A through F are not proximity states. When
+   Control Pilot states A through F are not proximity states. When
    available, they shall be reported separately in ``controlPilotState``.
    These states provide charging context and shall not replace the
    expected/detected proximity-state pair.
 
 .. _telemetry_proximity_control_pilot_state:
 
-**********************************
- SAE J1772 Control Pilot State
-**********************************
+********************
+ Control Pilot State
+********************
 
--  **Description**: This field identifies the SAE J1772 control-pilot state
-   associated with the proximity report. The control-pilot state is distinct
-   from the proximity-pilot state.
+-  **Description**: This field identifies the control-pilot state associated
+   with the proximity report. The control-pilot state is distinct from the
+   proximity-pilot state.
 -  **Values**:
 
    -  ``A`` — The control pilot has not detected a vehicle.
@@ -175,11 +117,10 @@ together. The expected and detected states shall be reported in the same
       required.
    -  ``D`` — The vehicle is ready for energy transfer, and ventilation is
       required.
-   -  ``E`` — The control pilot is in an error state.
-   -  ``F`` — The EVSE is unavailable or in a fault state.
--  **Unit**: N/A
--  **Resolution**: N/A
--  **Source**: SAE J1772, applicable edition.
+   -  ``E`` — The control-pilot signal indicates an error state.
+   -  ``F`` — The EVSE is not available.
+-  **Source**: SAE J3400, SAE J1772, or IEC 61851-1, as applicable to the
+   connector and market.
 
 .. _telemetry_proximity_outlet_id:
 
@@ -192,24 +133,6 @@ together. The expected and detected states shall be reported in the same
    dispenser provides more than one charging outlet.
 -  **Values**: The value shall be an outlet identifier defined by the EVSE or
    operator.
--  **Unit**: N/A
--  **Resolution**: N/A
-
-.. _telemetry_proximity_first_detector:
-
-*******************************
- First Mismatch Detector
-*******************************
-
--  **Description**: This field identifies the EV or EVSE that first detected a
-   mismatch between expected and measured values or between expected and
-   detected states. The entity that first detects the mismatch shall set the
-   error code. The basic metadata ``reportingSource`` shall identify the
-   detector. The ``firstMismatchDetector`` field is necessary only when the
-   detector differs from the entity relaying the report.
--  **Values**: ``EV`` or ``EVSE``.
--  **Unit**: N/A
--  **Resolution**: N/A
 
 .. _telemetry_proximity_fault_attribution:
 
@@ -218,14 +141,12 @@ together. The expected and detected states shall be reported in the same
 *******************************
 
 -  **Description**: This field identifies the assessed source of the proximity
-   fault, which may differ from the reporting source and first detector. The
-   value ``Confounded`` shall be used when the available evidence cannot
-   distinguish an EV fault from an EVSE, connector, or cordset fault. EV
-   diagnostic trouble codes (DTCs) or an explicit indication that the EV has
-   no relevant faults should be used to support the assessment when available.
+   fault, which may differ from the error report's ``origin``. The value
+   ``Confounded`` shall be used when the available evidence cannot distinguish
+   an EV fault from an EVSE, connector, or cordset fault. EV diagnostic trouble
+   codes (DTCs) or an explicit indication that the EV has no relevant faults
+   should be used to support the assessment when available.
 -  **Values**: ``EV``, ``EVSE``, or ``Confounded``.
--  **Unit**: N/A
--  **Resolution**: N/A
 
 .. _telemetry_ev_health_status:
 
@@ -238,8 +159,6 @@ together. The expected and detected states shall be reported in the same
 -  **Values**: The value shall contain the applicable EV diagnostic trouble
    code or codes, an explicit indication that the EV has no relevant faults,
    or an indication that the information is unavailable.
--  **Unit**: N/A
--  **Resolution**: N/A
 
 .. _telemetry_proximity_reporting_path:
 
@@ -256,5 +175,3 @@ together. The expected and detected states shall be reported in the same
 -  **Values**: The value shall identify wired EV-EVSE communication, wireless
    EV-EVSE communication, an EVSE backend connection using OCPP, or another
    communication path.
--  **Unit**: N/A
--  **Resolution**: N/A

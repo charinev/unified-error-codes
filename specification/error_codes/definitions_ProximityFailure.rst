@@ -36,6 +36,9 @@ Trigger Conditions
   communication indicates that a connection is present.
 - For a detachable cordset, the measured cordset capacity resistance is
   missing, out of range, or changes unexpectedly.
+- The error shall not be raised for a proximity-state mismatch caused by
+  user operation of the S3 switch when the equipment detects that switch
+  actuation.
 
 The applicable voltage or resistance ranges shall be populated according to
 the socket type and charging standard, for example SAE J3400 or the
@@ -46,8 +49,8 @@ specified by the applicable standard.
 .. note::
 
    Pressing an S3 switch can intentionally create a mismatch between expected
-   and detected proximity states. Equipment shall distinguish this
-   user-initiated shutdown from an unintended proximity failure where possible.
+   and detected proximity states. This user-initiated shutdown can resemble an
+   unintended proximity failure.
 
 Related Telemetry
 =================
@@ -61,7 +64,6 @@ The following telemetry signals are required for analyzing this error:
 - :ref:`telemetry_proximity_state`
 - :ref:`telemetry_proximity_control_pilot_state`
 - :ref:`telemetry_proximity_outlet_id`
-- :ref:`telemetry_proximity_first_detector`
 - :ref:`telemetry_proximity_fault_attribution`
 - :ref:`telemetry_ev_health_status`
 - :ref:`telemetry_proximity_reporting_path`
