@@ -121,6 +121,9 @@ connector.
    -  -  ``OverCurrent``
       -  ``OverCurrentFailure``
 
+   -  -  ``ProximityFailure``
+      -  ``OtherError``
+
 An error whose report has a ``state`` is reported twice, once when it
 starts and once when it ends, with the same ``eventId``. The
 ``StatusNotification.req`` of the ``Ended`` report has ``errorCode``
@@ -175,7 +178,7 @@ The ``eventId`` in ``info`` is what lets the CSMS correlate the
 detected.
 
 Example
-=======
+========
 
 A connector lock failure in the EV, detected on connector 1. First the
 ``StatusNotification.req``:

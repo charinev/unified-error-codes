@@ -15,9 +15,9 @@ the charging station.
  Supply Voltage L1
 *******************
 
--  **Description**: The continuous measurement of AC voltage for L1
-   phase. Measured at Side A of the EVSE as defined in IEC 61851-23:2023
-   sections 3.7.102 and 3.7.103.
+-  **Description**: This signal reports the continuous AC voltage measured on
+   phase L1 at Side A of the EVSE, as defined in IEC 61851-23:2023,
+   Sections 3.7.102 and 3.7.103.
 -  **Unit**: Volts (V)
 -  **Resolution**: `1 V`
 
@@ -27,9 +27,9 @@ the charging station.
  Supply Voltage L2
 *******************
 
--  **Description**: The continuous measurement of AC voltage for L2
-   phase. Measured at Side A of the EVSE as defined in IEC 61851-23:2023
-   sections 3.7.102 and 3.7.103.
+-  **Description**: This signal reports the continuous AC voltage measured on
+   phase L2 at Side A of the EVSE, as defined in IEC 61851-23:2023,
+   Sections 3.7.102 and 3.7.103.
 -  **Unit**: Volts (V)
 -  **Resolution**: `1 V`
 
@@ -39,9 +39,9 @@ the charging station.
  Supply Voltage L3
 *******************
 
--  **Description**: The continuous measurement of AC voltage for L3
-   phase. Measured at Side A of the EVSE as defined in IEC 61851-23:2023
-   sections 3.7.102 and 3.7.103.
+-  **Description**: This signal reports the continuous AC voltage measured on
+   phase L3 at Side A of the EVSE, as defined in IEC 61851-23:2023,
+   Sections 3.7.102 and 3.7.103.
 -  **Unit**: Volts (V)
 -  **Resolution**: `1 V`
 
@@ -51,26 +51,28 @@ the charging station.
  Communication State
 ********************
 
--  **Description**: The state of the communication between EV and charging station.
+-  **Description**: This signal identifies the current state of communication
+   between the EV and the charging station.
 -  **Unit**: N/A
 -  **Resolution**: N/A
--  **Source**: DIN DKE SPEC 99003:2024-10, Table 17 — CommunicationStateType parameter
+-  **Source**: DIN DKE SPEC 99003:2024-10, Table 17, CommunicationStateType
+   parameter.
 -  **Values**:
 
-   -  ``SLAC`` — Error occurred during SLAC.
-   -  ``SDP`` — Error occurred during SDP.
-   -  ``CommunicationSetup`` — Error occurred during CommunicationSetup.
-   -  ``ServiceDiscovery`` — Error occurred during ServiceDiscovery.
-   -  ``PaymentSelection`` — Error occurred during PaymentSelection.
-   -  ``CertificateInstallation`` — Error occurred during CertificateInstallation.
-   -  ``CertificateUpdate`` — Error occurred during CertificateUpdate.
-   -  ``Authorization`` — Error occurred during Authorization.
-   -  ``ChargeParameterDiscovery`` — Error occurred during ChargeParameterDiscovery.
-   -  ``CableCheck`` — Error occurred during CableCheck.
-   -  ``PreCharge`` — Error occurred during PreCharge.
-   -  ``CurrentDemand`` — Error occurred during CurrentDemand.
-   -  ``WeldingDetection`` — Error occurred during WeldingDetection.
-   -  ``SessionStop`` — Error occurred during SessionStop.
+   -  ``SLAC`` — An error occurred during SLAC.
+   -  ``SDP`` — An error occurred during SDP.
+   -  ``CommunicationSetup`` — An error occurred during CommunicationSetup.
+   -  ``ServiceDiscovery`` — An error occurred during ServiceDiscovery.
+   -  ``PaymentSelection`` — An error occurred during PaymentSelection.
+   -  ``CertificateInstallation`` — An error occurred during CertificateInstallation.
+   -  ``CertificateUpdate`` — An error occurred during CertificateUpdate.
+   -  ``Authorization`` — An error occurred during Authorization.
+   -  ``ChargeParameterDiscovery`` — An error occurred during ChargeParameterDiscovery.
+   -  ``CableCheck`` — An error occurred during CableCheck.
+   -  ``PreCharge`` — An error occurred during PreCharge.
+   -  ``CurrentDemand`` — An error occurred during CurrentDemand.
+   -  ``WeldingDetection`` — An error occurred during WeldingDetection.
+   -  ``SessionStop`` — An error occurred during SessionStop.
 
 .. include:: definitions_ConnectorLockTelemetry.rst
 .. include:: definitions_TemperatureTelemetry.rst
@@ -79,3 +81,4 @@ the charging station.
 .. include:: definitions_OverVoltageTelemetry.rst
 .. include:: definitions_UnderCurrentTelemetry.rst
 .. include:: definitions_UnderVoltageTelemetry.rst
+.. include:: definitions_ProximityTelemetry.rst

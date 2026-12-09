@@ -45,3 +45,4 @@ The following telemetry signals are required for analyzing this error:
 .. include:: definitions_OverCurrent.rst
 .. include:: definitions_UnderCurrent.rst
 .. include:: definitions_UnderVoltage.rst
+.. include:: definitions_ProximityFailure.rst

@@ -7,7 +7,8 @@
 ************************
  OverCurrent Location
 ************************
--  **Description**: The location of the over current condition. 
+-  **Description**: This signal identifies the location at which the
+   overcurrent condition was detected.
 -  **Values**: EVSE, EV, unknown
 -  **Unit**: N/A
 -  **Resolution**: N/A
@@ -18,8 +19,10 @@
  Actual Current
 ***********************
 
--  **Description**: The actual current measured at the over current location at the time of the over current condition.
--  **Values**: Any positive numeric value representing the current in amperes.
+-  **Description**: This signal reports the current measured at the location
+   of the overcurrent condition when the condition was detected.
+-  **Values**: The value shall be a positive number representing current in
+   amperes.
 -  **Unit**: Amperes (A)
 -  **Resolution**: 0.1 A
 
@@ -29,7 +32,9 @@
  Threshold Current
 ***********************
 
--  **Description**: The threshold current defined by the EVSE or EV that triggers the over current condition.
--  **Values**: Any positive numeric value representing the current in amperes.
+-  **Description**: This signal reports the current threshold defined by the
+   EVSE or EV that triggers the overcurrent condition.
+-  **Values**: The value shall be a positive number representing current in
+   amperes.
 -  **Unit**: Amperes (A)
 -  **Resolution**: 0.1 A

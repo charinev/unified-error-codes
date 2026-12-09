@@ -194,6 +194,8 @@ The specification is written in [reStructuredText (.rst)](https://www.sphinx-doc
 
 Before writing new content, examine the existing `.rst` files in the `specification/` folder for style, structure, and examples to follow. Keeping a consistent format across the specification is important.
 
+Telemetry descriptions must use complete grammatical sentences and formal, precise technical language. Use consistent terminology throughout the specification, avoid sentence fragments and conversational phrasing, and state requirements with normative language such as "shall" where appropriate. Values, units, and resolutions may be presented as concise lists or labels.
+
 > **Note:** All `.rst` files must include the SPDX license header:
 >
 > ```rst
