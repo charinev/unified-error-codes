@@ -28,8 +28,8 @@ the plug is connected.
 Trigger Conditions
 ==================
 
-- The measured proximity voltage or resistance does not match the expected
-  value or is outside the range defined by the applicable charging standard.
+- The measured proximity voltage or resistance is outside the expected range
+  defined by the applicable charging standard.
 - The detected connector state differs from the expected connector state.
 - A valid connector state changes unexpectedly while the plug is connected.
 - The proximity pilot is not detected when control pilot and/or connector

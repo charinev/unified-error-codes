@@ -173,7 +173,6 @@ PowerModuleFault ::= SEQUENCE {
 }
 
 Overvoltage ::= SEQUENCE {
-    side                 OvervoltageSide,
     actualVoltage        PhysicalValue,
     thresholdVoltage     PhysicalValue,
     exceedanceDuration   PhysicalValue,
@@ -182,8 +181,6 @@ Overvoltage ::= SEQUENCE {
 -- actualVoltage, thresholdVoltage: volts. exceedanceDuration: the signal
 -- declares milliseconds, which is seconds with multiplier -3; 0 for an
 -- instantaneous exceedance.
-
-OvervoltageSide ::= UTF8String ("SideA" | "SideB", ...)
 
 OverCurrent ::= SEQUENCE {
     location           OverCurrentLocation,
@@ -222,22 +219,26 @@ ProximityFailure ::= SEQUENCE {
 -- voltage and resistance values use the shared PhysicalValue.
 
 ProximityVoltageComparison ::= SEQUENCE {
-    expected          PhysicalValue,
+    expectedMinimum   PhysicalValue,
+    expectedMaximum   PhysicalValue,
     measured          PhysicalValue OPTIONAL,
     measurementStatus ProximityMeasurementStatus,
     ...
 }
--- expected and measured: volts. If measurementStatus is "Readable", measured
--- is present; if it is "NotReadable", measured is absent.
+-- expectedMinimum, expectedMaximum and measured: volts. The expected bounds
+-- come from the applicable standard. If measurementStatus is "Readable",
+-- measured is present; if it is "NotReadable", measured is absent.
 
 ProximityResistanceComparison ::= SEQUENCE {
-    expected          PhysicalValue,
+    expectedMinimum   PhysicalValue,
+    expectedMaximum   PhysicalValue,
     measured          PhysicalValue OPTIONAL,
     measurementStatus ProximityMeasurementStatus,
     ...
 }
--- expected and measured: ohms. If measurementStatus is "Readable", measured
--- is present; if it is "NotReadable", measured is absent.
+-- expectedMinimum, expectedMaximum and measured: ohms. The expected bounds
+-- come from the applicable standard. If measurementStatus is "Readable",
+-- measured is present; if it is "NotReadable", measured is absent.
 
 ProximityMeasurementStatus ::= UTF8String (
     "Readable" |

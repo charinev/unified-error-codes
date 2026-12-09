@@ -8,8 +8,8 @@
  Actual Voltage
 *****************
 
--  **Description**: This signal reports the voltage measured on the reporting
-   side, Side B, when the overvoltage condition was detected.
+-  **Description**: This signal reports the voltage measured at Side B when
+   the overvoltage condition was detected.
 -  **Unit**: Volts (V)
 -  **Resolution**: `1 V`
 
@@ -24,21 +24,6 @@
    fault is raised when the measured voltage exceeds this limit.
 -  **Unit**: Volts (V)
 -  **Resolution**: `1 V`
-
-.. _telemetry_overvoltage_side:
-
-**********************
- Overvoltage Side
-**********************
-
--  **Description**: This signal identifies the measurement location at which
-   the overvoltage was observed.
--  **Values**:
-
-   -  ``SideA`` — The supply interface at the EVSE terminals connected to the
-      upstream power source.
-   -  ``SideB`` — The vehicle interface at the physical connection between the
-      EVSE and the vehicle.
 
 .. _telemetry_overvoltage_duration:
 

@@ -23,14 +23,17 @@ relay shall preserve the original ``origin`` when forwarding it.
 ******************
 
 -  **Description**: This field reports the expected and measured proximity
-   voltage values together. The expected value shall correspond to the socket
-   type and applicable standard. When the measured value is readable,
+   voltage values together. ``expectedMinimum`` and ``expectedMaximum`` define
+   the applicable standard's expected range; ``expectedMinimum`` shall not
+   exceed ``expectedMaximum``. When the measured value is readable,
    ``measurementStatus`` shall be ``Readable`` and ``measured`` shall be
    present. Otherwise, ``measurementStatus`` shall be ``NotReadable`` and
    ``measured`` shall be absent.
 -  **Unit**: Volts (V)
--  **Resolution**: As defined by the applicable charging standard and
-   measurement equipment.
+-  **Resolution**: Report expected bounds and measured values in increments
+   no coarser than 0.01 V. This reporting resolution does not define
+   measurement accuracy; the applicable standard and equipment requirements
+   determine measurement accuracy.
 -  **Source**: EV or EVSE proximity detection circuit.
 
 .. _telemetry_proximity_resistance:
@@ -40,15 +43,18 @@ relay shall preserve the original ``origin`` when forwarding it.
 **********************
 
 -  **Description**: This field reports the expected and measured proximity
-   resistance values together. The expected value shall correspond to the
-   socket type and applicable standard. When the measured value is readable,
+   resistance values together. ``expectedMinimum`` and ``expectedMaximum``
+   define the applicable standard's expected range; ``expectedMinimum`` shall
+   not exceed ``expectedMaximum``. When the measured value is readable,
    ``measurementStatus`` shall be ``Readable`` and ``measured`` shall be
    present. Otherwise, ``measurementStatus`` shall be ``NotReadable`` and
    ``measured`` shall be absent. When applicable, the values include the
    resistance used to identify detachable cordset capacity.
 -  **Unit**: Ohms (Ohm)
--  **Resolution**: As defined by the applicable charging standard and
-   measurement equipment.
+-  **Resolution**: Report expected bounds and measured values in increments
+   no coarser than 1 Ohm. This reporting resolution does not define
+   measurement accuracy; the applicable standard and equipment requirements
+   determine measurement accuracy.
 -  **Source**: EV or EVSE proximity detection circuit, connector or detachable
    cordset identification circuit, as applicable.
 
@@ -59,10 +65,11 @@ relay shall preserve the original ``origin`` when forwarding it.
 ***********************
 
 -  **Description**: This field identifies the socket or inlet type used to
-   select the applicable proximity requirements, as defined in the relevant
-   Section 202.
--  **Values**: ``CCS1``, ``CCS2``, ``SAEJ3400``, ``SAEJ1772Type1``, or
-   ``IECType2``.
+   select the applicable proximity requirements.
+-  **Values**: The socket type shall be one of ``CCS1``, ``CCS2``,
+   ``SAEJ3400``, ``SAEJ1772Type1``, or ``IECType2``. These tokens correspond
+   to the applicable connector or inlet interface; the applicable standard
+   requirements are identified separately by ``standardBasis``.
 
 .. _telemetry_proximity_standard:
 
