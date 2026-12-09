@@ -205,40 +205,57 @@ UnderCurrent ::= SEQUENCE {
 -- signal declares milliseconds, which is seconds with multiplier -3.
 
 ProximityFailure ::= SEQUENCE {
-    voltage          ProximityVoltageComparison OPTIONAL,
-    resistance       ProximityResistanceComparison OPTIONAL,
+    voltage          ProximityVoltageComparison,
+    resistance       ProximityResistanceComparison,
     state            ProximityStateComparison OPTIONAL,
     controlPilotState ControlPilotState OPTIONAL,
     socketType       ProximitySocketType OPTIONAL,
     standardBasis    ProximityStandardBasis OPTIONAL,
     outletId         UTF8String (SIZE (1..64)) OPTIONAL,
     faultAttribution ProximityFaultAttribution OPTIONAL,
-    evHealthStatus   UTF8String OPTIONAL,
+    evHealthStatus   EVHealthStatus OPTIONAL,
     reportingPath    ProximityReportingPath OPTIONAL,
     ...
 }
--- At least one of voltage, resistance or state shall be present.
+-- voltage and resistance are required. If a measured value cannot be read,
+-- measurementStatus is "NotReadable" and measured is absent.
 -- voltage and resistance values use the shared PhysicalValue.
 
 ProximityVoltageComparison ::= SEQUENCE {
-    expected PhysicalValue,
-    measured PhysicalValue,
+    expected          PhysicalValue,
+    measured          PhysicalValue OPTIONAL,
+    measurementStatus ProximityMeasurementStatus,
     ...
 }
--- expected and measured: volts.
+-- expected and measured: volts. If measurementStatus is "Readable", measured
+-- is present; if it is "NotReadable", measured is absent.
 
 ProximityResistanceComparison ::= SEQUENCE {
-    expected PhysicalValue,
-    measured PhysicalValue,
+    expected          PhysicalValue,
+    measured          PhysicalValue OPTIONAL,
+    measurementStatus ProximityMeasurementStatus,
     ...
 }
--- expected and measured: ohms.
+-- expected and measured: ohms. If measurementStatus is "Readable", measured
+-- is present; if it is "NotReadable", measured is absent.
+
+ProximityMeasurementStatus ::= UTF8String (
+    "Readable" |
+    "NotReadable", ...)
 
 ProximityStateComparison ::= SEQUENCE {
-    expected UTF8String (SIZE (1..64)),
-    detected UTF8String (SIZE (1..64)),
+    expected ProximityStateValue,
+    detected ProximityStateValue,
     ...
 }
+
+ProximityStateValue ::= UTF8String (
+    "Disconnected" |
+    "SAEJ1772Unlatched" |
+    "ConnectorInsertedLocked" |
+    "DCThermalWarning" |
+    "DCThermalShutdown" |
+    "Unknown", ...)
 
 ControlPilotState ::= UTF8String (
     "A" | "B" | "C" | "D" | "E" | "F", ...)
@@ -246,21 +263,57 @@ ControlPilotState ::= UTF8String (
 ProximitySocketType ::= UTF8String (
     "CCS1" |
     "CCS2" |
-    "SAE J3400" |
-    "SAE J1772 Type 1" |
-    "IEC Type 2", ...)
+    "SAEJ3400" |
+    "SAEJ1772Type1" |
+    "IECType2", ...)
 
-ProximityStandardBasis ::= UTF8String (SIZE (1..256))
--- Identifies the applicable standard, edition, clause or table, market,
--- and priority rule. It is configuration metadata, not a measurement.
+ProximityStandardBasis ::= SEQUENCE {
+    standard    ProximityStandard,
+    edition     UTF8String (SIZE (1..32)),
+    clauseTable UTF8String (SIZE (1..64)),
+    market      ProximityMarket,
+    priorityRule ProximityPriorityRule,
+    ...
+}
+-- Identifies the applicable requirements and priority rule. It is
+-- configuration metadata, not a measurement.
+
+ProximityStandard ::= UTF8String (
+    "SAEJ3400" |
+    "SAEJ1772" |
+    "IEC61851-1" |
+    "IEC61851-23" |
+    "IEC62196-3", ...)
+
+ProximityMarket ::= UTF8String (
+    "NorthAmerica" |
+    "Europe", ...)
+
+ProximityPriorityRule ::= UTF8String (
+    "SingleApplicableRequirement" |
+    "HigherPriorityRequirementApplied", ...)
 
 ProximityFaultAttribution ::= UTF8String (
     "EV" | "EVSE" | "Confounded", ...)
 
+EVHealthStatus ::= SEQUENCE {
+    status    EVHealthStatusValue,
+    dtcCodes  EVDiagnosticTroubleCodes OPTIONAL,
+    ...
+}
+-- dtcCodes is present when status is "DTCsPresent"; otherwise it is absent.
+
+EVHealthStatusValue ::= UTF8String (
+    "DTCsPresent" |
+    "NoRelevantFaults" |
+    "Unavailable", ...)
+
+EVDiagnosticTroubleCodes ::= SEQUENCE (SIZE (1..MAX)) OF UTF8String (
+    SIZE (1..64))
+
 ProximityReportingPath ::= UTF8String (
-    "WiredEVToEVSE" |
-    "WirelessEVToEVSE" |
-    "EVSEToBackendOCPP" |
-    "Other", ...)
+    "EVToEVSEWired" |
+    "EVToEVSEWireless" |
+    "EVSEToCSMSOCPP", ...)
 
 END

@@ -9,6 +9,9 @@
 Each proximity failure report shall include the shared ``BasicMetadata``
 defined for all error reports. The proximity-specific metadata defined below
 supplements the basic metadata and does not constitute a sensor measurement.
+Each report shall include both voltage and resistance comparison fields. Each
+measured value shall be reported when readable; otherwise, the corresponding
+``measurementStatus`` shall be ``NotReadable`` and the measured value omitted.
 The party that first detects the mismatch shall set the error code. The error
 report's ``origin`` identifies whether the EV or EVSE detected the error, and a
 relay shall preserve the original ``origin`` when forwarding it.
@@ -20,8 +23,11 @@ relay shall preserve the original ``origin`` when forwarding it.
 ******************
 
 -  **Description**: This field reports the expected and measured proximity
-   voltage values together. The expected value and acceptable range shall
-   correspond to the socket type and applicable standard.
+   voltage values together. The expected value shall correspond to the socket
+   type and applicable standard. When the measured value is readable,
+   ``measurementStatus`` shall be ``Readable`` and ``measured`` shall be
+   present. Otherwise, ``measurementStatus`` shall be ``NotReadable`` and
+   ``measured`` shall be absent.
 -  **Unit**: Volts (V)
 -  **Resolution**: As defined by the applicable charging standard and
    measurement equipment.
@@ -34,7 +40,11 @@ relay shall preserve the original ``origin`` when forwarding it.
 **********************
 
 -  **Description**: This field reports the expected and measured proximity
-   resistance values together. When applicable, the values include the
+   resistance values together. The expected value shall correspond to the
+   socket type and applicable standard. When the measured value is readable,
+   ``measurementStatus`` shall be ``Readable`` and ``measured`` shall be
+   present. Otherwise, ``measurementStatus`` shall be ``NotReadable`` and
+   ``measured`` shall be absent. When applicable, the values include the
    resistance used to identify detachable cordset capacity.
 -  **Unit**: Ohms (Ohm)
 -  **Resolution**: As defined by the applicable charging standard and
@@ -51,8 +61,8 @@ relay shall preserve the original ``origin`` when forwarding it.
 -  **Description**: This field identifies the socket or inlet type used to
    select the applicable proximity requirements, as defined in the relevant
    Section 202.
--  **Values**: CCS1, CCS2, SAE J3400, SAE J1772 Type 1, IEC Type 2, or another
-   applicable standard-defined socket type.
+-  **Values**: ``CCS1``, ``CCS2``, ``SAEJ3400``, ``SAEJ1772Type1``, or
+   ``IECType2``.
 
 .. _telemetry_proximity_standard:
 
@@ -64,13 +74,21 @@ relay shall preserve the original ``origin`` when forwarding it.
    clause or table, market, and any priority rule used to determine the
    expected proximity limits and failure criteria. It contains configuration
    metadata and does not represent a sensor measurement.
+-  **Standard Values**: ``SAEJ3400``, ``SAEJ1772``, ``IEC61851-1``,
+   ``IEC61851-23``, or ``IEC62196-3``.
+-  **Market Values**: ``NorthAmerica`` or ``Europe``.
+-  **Priority Rule Values**: ``SingleApplicableRequirement`` or
+   ``HigherPriorityRequirementApplied``.
 -  **Requirements**: The reported standard basis shall identify the source
    and requirement used to determine expected voltage and resistance ranges,
    state expectations, and failure criteria. Applicable sources may include
    SAE J3400 and SAE J1772 requirements in North America and IEC requirements
    for CCS2 and detachable cordsets in Europe. The expected limits shall be
    determined using the requirements applicable to the reported socket type
-   and market.
+   and market. The ``edition`` and ``clauseTable`` fields identify the
+   applicable edition and clause or table. The ``priorityRule`` field shall
+   identify whether a single requirement applies or a higher-priority
+   requirement was applied.
 
 .. _telemetry_proximity_state:
 
@@ -83,20 +101,21 @@ relay shall preserve the original ``origin`` when forwarding it.
    connector and standard. A measured voltage or resistance outside its
    applicable range is reported in the corresponding comparison field and
    does not use a separate proximity-state value.
--  **Common Values**:
+-  **Values**:
 
    -  ``Disconnected`` — the connector is not detected as present at the
       inlet. When available, report the corresponding Control Pilot state
       separately in ``controlPilotState``.
-   -  ``Connected`` — connector present and proximity circuit indicates
-      connection.
-   -  ``LatchReleaseRequested`` — J1772 connector release/latch switch
-      indicates a request to disconnect.
-   -  ``ConnectorInsertedLocked`` — connector is inserted and detected as
-      locked, where supported by the applicable interface.
+   -  ``SAEJ1772Unlatched`` — the SAE J1772 latch switch indicates an
+      unlatched connector.
+   -  ``ConnectorInsertedLocked`` — the connector is inserted and detected
+      as locked.
    -  ``DCThermalWarning`` — SAE J3400 proximity state, where supported.
    -  ``DCThermalShutdown`` — SAE J3400 proximity state, where supported.
-   -  ``Unknown``
+   -  ``Unknown`` — the detected state cannot be classified using the
+      applicable standard. Do not use this value for a readable measurement
+      that is outside its valid range; report the measurement and apply the
+      applicable failure criteria.
 
    Control Pilot states A through F are not proximity states. When
    available, they shall be reported separately in ``controlPilotState``.
@@ -160,9 +179,13 @@ relay shall preserve the original ``origin`` when forwarding it.
 
 -  **Description**: This field reports the EV diagnostic status used to assess
    a proximity failure.
--  **Values**: The value shall contain the applicable EV diagnostic trouble
-   code or codes, an explicit indication that the EV has no relevant faults,
-   or an indication that the information is unavailable.
+-  **Values**:
+
+   -  ``DTCsPresent`` — one or more diagnostic trouble codes are reported in
+      ``dtcCodes``.
+   -  ``NoRelevantFaults`` — the EV reports no relevant diagnostic trouble
+      codes.
+   -  ``Unavailable`` — EV diagnostic status cannot be obtained.
 
 .. _telemetry_proximity_reporting_path:
 
@@ -176,6 +199,8 @@ relay shall preserve the original ``origin`` when forwarding it.
    communication over the cable. In that case, the EVSE may report the fault
    to the CPO or CSO through OCPP. When wireless communication is available,
    the EV and EVSE may exchange their reports.
--  **Values**: The value shall identify wired EV-EVSE communication, wireless
-   EV-EVSE communication, an EVSE backend connection using OCPP, or another
-   communication path.
+-  **Values**:
+
+   -  ``EVToEVSEWired`` — wired communication from the EV to the EVSE.
+   -  ``EVToEVSEWireless`` — wireless communication from the EV to the EVSE.
+   -  ``EVSEToCSMSOCPP`` — OCPP communication from the EVSE to the CSMS.
