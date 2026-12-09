@@ -107,27 +107,27 @@ relay shall preserve the original ``origin`` when forwarding it.
    states together. State names and valid transitions depend on the applicable
    connector and standard. A measured voltage or resistance outside its
    applicable range is reported in the corresponding comparison field and
-   does not use a separate proximity-state value.
+   does not use a separate proximity-state value. Control Pilot states A
+   through F are not proximity states. When available, they shall be reported
+   separately in ``controlPilotState``. These states provide charging context
+   and shall not replace the expected/detected proximity-state pair.
 -  **Values**:
 
-   -  ``Disconnected`` — the connector is not detected as present at the
+   -  ``Disconnected`` — The connector is not detected as present at the
       inlet. When available, report the corresponding Control Pilot state
       separately in ``controlPilotState``.
-   -  ``SAEJ1772Unlatched`` — the SAE J1772 latch switch indicates an
+   -  ``SAEJ1772Unlatched`` — The SAE J1772 latch switch indicates an
       unlatched connector.
-   -  ``ConnectorInsertedLocked`` — the connector is inserted and detected
+   -  ``ConnectorInsertedLocked`` — The connector is inserted and detected
       as locked.
-   -  ``DCThermalWarning`` — SAE J3400 proximity state, where supported.
-   -  ``DCThermalShutdown`` — SAE J3400 proximity state, where supported.
-   -  ``Unknown`` — the detected state cannot be classified using the
+   -  ``DCThermalWarning`` — This value indicates the SAE J3400 proximity
+      thermal warning state, where supported.
+   -  ``DCThermalShutdown`` — This value indicates the SAE J3400 proximity
+      thermal shutdown state, where supported.
+   -  ``Unknown`` — The detected state cannot be classified using the
       applicable standard. Do not use this value for a readable measurement
       that is outside its valid range; report the measurement and apply the
       applicable failure criteria.
-
-   Control Pilot states A through F are not proximity states. When
-   available, they shall be reported separately in ``controlPilotState``.
-   These states provide charging context and shall not replace the
-   expected/detected proximity-state pair.
 
 .. _telemetry_proximity_control_pilot_state:
 
