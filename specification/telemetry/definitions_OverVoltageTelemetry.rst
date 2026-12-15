@@ -8,8 +8,8 @@
  Actual Voltage
 *****************
 
--  **Description**: The measured voltage at Side B at the time the
-   overvoltage condition was detected.
+-  **Description**: This signal reports the voltage measured at Side B when
+   the overvoltage condition was detected.
 -  **Unit**: Volts (V)
 -  **Resolution**: `1 V`
 
@@ -19,9 +19,9 @@
  Threshold Voltage
 ********************
 
--  **Description**: The allowable voltage limit for Side B, above
-   which the overvoltage fault is raised, as defined by the applicable standard
-   or the manufacturer.
+-  **Description**: This signal reports the allowable voltage limit for Side B,
+   as defined by the applicable standard or the manufacturer. The overvoltage
+   fault is raised when the measured voltage exceeds this limit.
 -  **Unit**: Volts (V)
 -  **Resolution**: `1 V`
 
@@ -31,8 +31,8 @@
  Exceedance Duration
 **************************
 
--  **Description**: How long the measured voltage stayed above the threshold
-   before the fault was raised. Zero for an instantaneous exceedance reported
-   without time qualification.
+-  **Description**: This signal reports the duration for which the measured
+   voltage exceeded the threshold before the fault was raised. A value of zero
+   indicates that the exceedance was reported without time qualification.
 -  **Unit**: Milliseconds (ms)
 -  **Resolution**: `1 ms`

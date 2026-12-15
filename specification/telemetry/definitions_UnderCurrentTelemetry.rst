@@ -8,8 +8,8 @@
  Expected Current Output
 ***************************
 
--  **Description**: The current the EVSE has agreed with the EV to
-   supply at Side B.
+-  **Description**: This signal reports the current that the EVSE has agreed
+   to supply to the EV at Side B.
 -  **Unit**: Amperes (A)
 -  **Resolution**: `0.1 A`
 
@@ -19,8 +19,8 @@
  Actual Current Output
 *************************
 
--  **Description**: The current measured at Side B at the time the
-   error was raised.
+-  **Description**: This signal reports the current measured at Side B when
+   the error was raised.
 -  **Unit**: Amperes (A)
 -  **Resolution**: `0.1 A`
 
@@ -30,8 +30,8 @@
  Under-Current Duration
 ************************
 
--  **Description**: How long the actual current output stayed
-   below the expected current output before the error was
-   raised.
+-  **Description**: This signal reports the duration for which the actual
+   current output remained below the expected current output before the error
+   was raised.
 -  **Unit**: Milliseconds (ms)
 -  **Resolution**: `1 ms`
