@@ -197,3 +197,4 @@ placeholders; transmitted values shall follow the applicable profile:
    ]
 
 .. include:: definitions_Ocpp16.rst
+.. include:: definitions_Ocpp2x.rst
